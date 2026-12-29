@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets"
+        id="http://bob.local/PLExtendedHighlights" version="4.2.0" viewmodes="maximized">
+  <tizen:application id="PLExtHigh1.PLExtendedHighlights" package="PLExtHigh1" required_version="5.5"/>
+  <content src="index.html"/>
+  <icon src="icon.png"/>
+  <name>PL Extended Highlights</name>
+  <description>Watch highlights across five leagues via TizenTube or YouTube.</description>
+  <tizen:profile name="tv"/>
+  <access origin="*" subdomains="true"/>
+  <tizen:privilege name="http://tizen.org/privilege/internet"/>
+  <tizen:privilege name="http://tizen.org/privilege/tv.inputdevice"/>
+  <tizen:privilege name="http://tizen.org/privilege/application.launch"/>
+  <feature name="http://tizen.org/feature/screen.size.normal.1080.1920"/>
+</widget>

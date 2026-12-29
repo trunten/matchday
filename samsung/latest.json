@@ -1,0 +1,11 @@
+{
+  "version": "4.2.0",
+  "file": "PL-Extended-Highlights-v4.2.wgt",
+  "notes": ["Offline crests and club colours for all five leagues.", "Live crest refresh with local fallback."],
+  "store": {
+    "size": 3608894,
+    "sha256": "4d81575c80a8dda1fc4bc9bfdcc25ef2b797b3db09afb176d72a79f8ac811978",
+    "required": "5.5",
+    "published": "2026-12-29T12:57:00Z"
+  }
+}

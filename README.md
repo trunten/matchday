@@ -2,6 +2,8 @@
 
 A remote-friendly football highlights browser for Samsung Tizen TVs. Browse the Premier League, Championship, League One, League Two and Women's Super League. The app groups related uploads, hides scores by default and lets you pick a channel when multiple cuts exist.
 
+[Try the interactive demo](https://trunten.github.io/matchday/) with sample fixtures and both club channels. Run `python3 preview.py` to refresh preview.html after layout changes.
+
 ## Samsung installation
 
 [Download version 4.2.0](https://raw.githubusercontent.com/trunten/matchday/main/samsung/PL-Extended-Highlights-v4.2.wgt) for Tizen 5.5 or later. In Apps2Samsung TV-Store, open Settings → Install your own app and follow the upload instructions on the TV. Use the same author certificate for updates. The distributed widget is unsigned.
