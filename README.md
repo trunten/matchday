@@ -22,7 +22,7 @@ The catalogue service lives in [samsung/store.mjs](https://github.com/trunten/lg
 
 ### Manual installation
 
-[Download version 4.2.0](https://raw.githubusercontent.com/trunten/matchday/main/samsung/PL-Extended-Highlights-v4.2.wgt) for Tizen 5.5 or later. In Apps2Samsung TV-Store, open Settings → Install your own app and follow the upload instructions on the TV. Use the same author certificate for updates. The distributed widget is unsigned.
+[Download version 4.2.1](https://raw.githubusercontent.com/trunten/matchday/main/samsung/Matchday-4.2.1.wgt) for Tizen 5.5 or later. In Apps2Samsung TV-Store, open Settings → Install your own app and follow the upload instructions on the TV. Use the same author certificate for updates. The distributed widget is unsigned.
 
 ## Controls
 
@@ -32,6 +32,6 @@ Use the arrow keys to move, OK to select or play and Back to dismiss a picker or
 
 The widget source lives in `app/`. Run `python3 build.py` to build locally. The packaged release and its metadata live in `samsung/`. Keep the application and package IDs unchanged. Bump the version in config.xml before publishing a new build. Keep existing release files intact.
 
-Playback tries TizenTube, the TV's YouTube service and then the YouTube TV web player. Internet access and local playback support are required. The extended filter uses title patterns, so it may miss long videos. Fixtures are inferred from titles and publication dates. League memberships and channel IDs are maintained manually.
+Playback prefers TizenTube via TizenBrew or the standalone app. Install and open TizenTube first, and enable its ad blocker. SponsorBlock is optional. If neither player responds, choose Retry or explicitly allow regular YouTube for this video only. Sending a launch request does not verify ad blocking. Internet access and local playback support are required. The extended filter uses title patterns, so it may miss long videos. Fixtures are inferred from titles and publication dates. League memberships and channel IDs are maintained manually.
 
 Club marks belong to their owners. See [badge sources](app/crest-sources.txt). Matchday is an independent project and does not host the match videos.

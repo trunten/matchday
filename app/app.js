@@ -594,18 +594,98 @@ function message(s){
   timer=setTimeout(function(){notice="";status();},4500);
 }
 function play(item){
-  if(busy)return;
-  busy=true;message("Opening TizenTube…");
-  function finish(s){busy=false;message(s);}
-  xhr("http://127.0.0.1:8085/dial/apps/YouTube","POST","v="+item.id,4000,function(ok){
-    if(ok)return finish("Sent to TizenTube");
-    message("Opening YouTube…");
-    xhr("http://127.0.0.1:8080/ws/apps/YouTube","POST","v="+item.id,4000,function(ok2){
-      if(ok2)return finish("Sent to YouTube");
-      finish("Opening YouTube TV…");
-      location.href="https://www.youtube.com/tv#/watch?v="+item.id;
+  if(busy || !/^[\w-]{11}$/.test(item.id))return;
+  busy=true;
+  var args="v="+item.id, finished=false;
+  message("Opening TizenTube…");
+  function finish(s){
+    if(finished)return;
+    finished=true;busy=false;message(s);
+  }
+  // The standalone app and TizenBrew accept the same DIAL launch data.
+  function send(port,route,next){
+    xhr("http://127.0.0.1:"+port+"/dial/apps/YouTube","POST",args,2000,function(ok){
+      if(ok)return finish("Sent to TizenTube · "+route);
+      next();
+    });
+  }
+  // If neither service is running, ask Tizen to start the installed app.
+  function start(id,route,next){
+    var settled=false;
+    var timeout=setTimeout(function(){
+      if(settled)return;
+      settled=true;offerChoice();
+    },5500);
+    function complete(ok){
+      if(settled)return;
+      settled=true;clearTimeout(timeout);
+      if(ok)finish("Sent to TizenTube · "+route);
+      else next();
+    }
+    try{
+      var data=new tizen.ApplicationControlData("module",[JSON.stringify({
+        moduleName:"@foxreis/tizentube",moduleType:"npm",args:args
+      })]);
+      var control=new tizen.ApplicationControl("http://tizen.org/appcontrol/operation/view",null,null,null,[data]);
+      tizen.application.launchAppControl(control,id,function(){complete(true);},function(){complete(false);});
+    }catch(e){complete(false);}
+  }
+  function offerChoice(){
+    finish("");
+    playbackChoice(item);
+  }
+  send(8085,"TizenBrew",function(){
+    send(8095,"Standalone",function(){
+      start("xvvl3S1TT1.TizenTubeStandalone","Standalone",function(){
+        start("xvvl3S1bvH.TizenBrewStandalone","TizenBrew",offerChoice);
+      });
     });
   });
+}
+function playbackChoice(item){
+  if(document.getElementById("playbackChoice"))return;
+  var box=document.createElement("aside"),idx=0;
+  box.id="playbackChoice";box.className="overlay";box.style.display="flex";
+  box.setAttribute("role","dialog");box.setAttribute("aria-label","TizenTube unavailable");
+  box.innerHTML='<div class="dialog"><div class="kicker">PLAYBACK</div><h1>TizenTube didn’t respond</h1>'+
+    '<p>Open TizenTube once, either on its own or through TizenBrew, then try again.</p>'+
+    '<div class="video focus"><strong>Retry TizenTube</strong></div>'+
+    '<div class="video"><strong>Use YouTube once</strong><span>May show ads</span></div>'+
+    '<div class="hint"><b>Back</b> Cancel</div></div>';
+  document.querySelector("main").appendChild(box);
+  var buttons=box.querySelectorAll(".video");
+  function close(){
+    document.removeEventListener("keydown",key,true);
+    box.remove();
+  }
+  function choose(i){
+    close();
+    if(!i)return play(item);
+    busy=true;message("Opening YouTube…");
+    xhr("http://127.0.0.1:8080/ws/apps/YouTube","POST","v="+item.id,4000,function(ok){
+      busy=false;
+      if(ok)return message("Sent to YouTube");
+      location.href="https://www.youtube.com/tv#/watch?v="+item.id;
+    });
+  }
+  function key(e){
+    var k=e.keyCode;
+    if([13,37,38,39,40,8,27,461,10009,403,404,405,406].indexOf(k)<0)return;
+    e.stopImmediatePropagation();e.preventDefault();
+    if(k===8 || k===27 || k===461 || k===10009)return close();
+    if(k===13 && !e.repeat)return choose(idx);
+    if(k>=37 && k<=40){
+      buttons[idx].classList.remove("focus");idx=k<=38?0:1;
+      buttons[idx].classList.add("focus");
+    }
+  }
+  document.addEventListener("keydown",key,true);
+  box.onclick=function(e){
+    e.stopPropagation();
+    var target=e.target.closest(".video");
+    if(target)choose(target===buttons[1]?1:0);
+    else if(e.target===box || e.target.closest(".hint"))close();
+  };
 }
 var paths={
   shield:"M12 2L3 6v6q1 6 9 10 8-4 9-10V6Z",
@@ -763,7 +843,7 @@ function drawFocus(){
   el("guide").innerHTML="<b>OK</b><span>"+(zone==="grid"?(chooseNeeded(shown[focusIdx])?"Channels":"Play"):"Select")+"</span><b>Back</b><span>Exit</span>"+
     ["Club","League","Length","Refresh"].map(function(n,i){return '<i style="background:'+["#ff565e","#58da83","#ffd64a","#509dff"][i]+'"></i><span>'+n+'</span>';}).join("");
 
-  var old=document.querySelector(".focus");
+  var old=document.querySelector("[data-zone].focus");
   if(old)old.classList.remove("focus");
   var idx={video:videoIdx,choice:pickerIdx,grid:focusIdx,tool:tool,tab:tab}[zone];
   var next=document.querySelector('[data-zone="'+zone+'"][data-i="'+idx+'"]');
