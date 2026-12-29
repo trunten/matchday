@@ -22,7 +22,7 @@ The catalogue service lives in [samsung/store.mjs](https://github.com/trunten/lg
 
 ### Manual installation
 
-[Download version 4.3.0](https://raw.githubusercontent.com/trunten/matchday/main/samsung/Matchday-4.3.0.wgt) for Tizen 8 or later. In Apps2Samsung TV-Store, open Settings → Install your own app and follow the upload instructions on the TV. Use the same author certificate for updates. The distributed widget is unsigned.
+[Download version 4.3.1](https://raw.githubusercontent.com/trunten/matchday/main/samsung/Matchday-4.3.1.wgt) for Tizen 8 or later. In Apps2Samsung TV-Store, open Settings → Install your own app and follow the upload instructions on the TV. Use the same author certificate for updates. The distributed widget is unsigned.
 
 ## Controls
 
@@ -36,14 +36,14 @@ The widget source lives in `app/`. Run `python3 build.py` to build locally. The 
 
 Hold OK or select Menu → Video player to save Matchday, TizenTube or Samsung YouTube as your preferred player. On a startup error choose a different player for that video only. YouTube can show adverts. TizenTube uses either TizenBrew or the standalone edition. For older TVs the [4.2.1 package](https://raw.githubusercontent.com/trunten/matchday/main/samsung/Matchday-4.2.1.wgt) is still available.
 
-The default guest player runs in the widget using its local service on 127.0.0.1 port 18431. Filtering and playback are experimental. SponsorBlock is on by default and sends the selected video ID to sponsor.ajay.app for sponsor timestamps. Disable it in Menu before playing to opt out. OK pauses or resumes, left and right seek ten seconds, and Back returns to the fixture. Public direct streams have a separate native path. None are currently listed.
+Version 4.3.1 resets the video player choice once to Matchday. The packaged app embeds a single video using the YouTube IFrame API hosted in watch/ on GitHub Pages. No local guest service or external app is required for this path. YouTube ads may appear. Some publishers, regions or devices can restrict embedding. Where available, try the other channel for the same fixture from the error screen. TizenTube requires an active DIAL receiver. SponsorBlock is on by default and sends the selected video ID to sponsor.ajay.app for sponsor timestamps. Disable it in Menu before playing to opt out. OK pauses or resumes, left and right seek ten seconds, and Back returns to the fixture. Public direct streams have a separate native path. None are currently listed.
 
 Extended defaults to six minutes and falls back to titles or descriptions when durations are unknown. The local listing cache covers up to 35 days as you browse. Fan shows are optional. Catch-up links open external sites that can show results.
 
-## Disabling the guest player
+## Disabling the embedded player
 
 Set internalPlayer to false in the root providers.json on main. After Pages publishes it, the next successful settings fetch on app launch removes the Matchday route and directs its users to TizenTube. YouTube remains selectable. Saved preferences survive re-enabling. Offline users retain the last cached setting. The switch is independent of Lab and the shared store.
 
-Run node check.js and python3 test.py with Playwright installed to check the service, filters and player choices.
+Run node check.js and python3 test.py with Playwright installed to check the player integration, filters and player choices.
 
 Club marks belong to their owners. See [badge sources](app/crest-sources.txt). Matchday is an independent project and does not host the match videos.

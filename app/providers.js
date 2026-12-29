@@ -8,6 +8,10 @@ function readLocal(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==
 function saveLocal(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 var saved=readLocal('labPrefs',{});
 Object.keys(prefs).forEach(function(k){if(typeof saved[k]===typeof prefs[k])prefs[k]=saved[k];});
+// One-time migration from the TV interface to the single-video player.
+if(readLocal("videoEngine",0)!==431){
+  prefs.player="internal";saveLocal("labPrefs",prefs);saveLocal("videoEngine",431);
+}
 if(!Array.isArray(prefs.disabled))prefs.disabled=[];
 var lengths=readLocal('labTimes',{}), waiting={}, fetches=[], limit=0, budget=48, saveTimer;
 function stamp(s){s=Math.floor(Math.max(0,s||0));return Math.floor(s/60)+":"+(s%60<10?"0":"")+s%60;}

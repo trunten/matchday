@@ -1,4 +1,4 @@
-var endpoint="http://127.0.0.1:18431", session=null;
+var endpoint="https://trunten.github.io", session=null;
 function playerAction(action,time){
   var s=session;if(!s)return;
   if(s.frame)s.frame.contentWindow.postMessage({mid:s.item.id,action:action,time:time},endpoint);
@@ -40,7 +40,18 @@ window.addEventListener('message',function(e){
   var s=session,d=e.data;
   if(!s||!s.frame||e.origin!==endpoint||e.source!==s.frame.contentWindow||!d||d.mid!==s.item.id)return;
   if(Number.isInteger(d.key))return transport(d.key);
-  if(d.ready){el('starting').textContent='Waiting for video…';return;}
+  if(d.error){
+    var reasons={2:"Invalid video",5:"Video format unavailable",100:"Video no longer available",101:"Channel blocks embedded playback",150:"Channel blocks embedded playback",153:"Player identity unavailable","-2":"Could not load YouTube player"};
+    return playError(s,(reasons[d.error]||"Playback failed")+" ("+Number(d.error)+")");
+  }
+  if(d.ready&&!s.ready){
+    s.ready=true;el("starting").textContent="Loading video…";
+    clearTimeout(s.timeout);
+    s.timeout=setTimeout(function(){playError(s,"YouTube loaded but the video did not start");},30000);
+    return;
+  }
+  if(d.blocked){el("starting").textContent="Press OK to start playback";return;}
+  if(d.playing){clearTimeout(s.timeout);el("starting").style.display="none";return;}
   if(d.ended){stopPlayer();return;}
   if(typeof d.time==="number"&&typeof d.duration==="number")progress(s,d.time,d.duration,!!d.paused);
 });
@@ -59,7 +70,7 @@ function sponsors(s){
 function cleanup(s){
   clearTimeout(s.timeout);clearTimeout(s.note);clearTimeout(s.hide);clearTimeout(s.poll);
   if(s.movie){s.movie.onerror=null;s.movie.pause();s.movie.removeAttribute('src');s.movie.load();s.movie=null;}
-  if(s.frame){s.frame.remove();s.frame=null;}
+  if(s.frame){s.frame.onerror=null;s.frame.remove();s.frame=null;}
   el('screen').innerHTML='';el("skipNote").textContent="";
 }
 function stopPlayer(){
@@ -73,6 +84,11 @@ function playError(s,reason){
   el("starting").style.display="none";el('hud').style.display="none";
   s.routes=[s.mode,null];
   s.options=['Try again','Back to matches'];
+  var group=shown.find(function(g){return includesVideo(g,s.item.id);});
+  if(group&&group.videos.length>1&&registry.internalPlayer!==false){
+    s.other=group.videos.find(function(v){return v.id!==s.item.id;});
+    if(s.other){s.routes.push("other");s.options.push("Play "+esc(s.other.club)+" inside Matchday");}
+  }
   if(!s.item.url)playerChoices().forEach(function(mode){
     if(mode===s.mode)return;
     s.routes.push(mode);s.options.push('Use '+playerLabels[mode]+' once'+(mode==='youtube'?' · May show ads':''));
@@ -83,6 +99,7 @@ function playError(s,reason){
 function retry(i){
   var s=session;if(!s||!s.failed)return;
   var it=s.item,mode=s.routes[i];stopPlayer();
+  if(mode==="other"){pinned=s.other.id;play(s.other,"internal");return;}
   if(mode)play(it,mode);
 }
 var playerLabels={internal:"Matchday",tube:"TizenTube",youtube:"YouTube"};
@@ -113,59 +130,22 @@ function external(s){
     });
   }
 
-  function start(id,route,next){
-    if(!alive())return;
-    var settled=false;
-    var timeout=setTimeout(function(){
-      if(settled||!alive())return;
-      settled=true;next();
-    },5500);
-    function complete(ok){
-      if(settled||!alive())return;
-      settled=true;clearTimeout(timeout);
-      if(ok)sent("TizenTube · "+route);
-      else next();
-    }
-    try{
-      var data=new tizen.ApplicationControlData("module",[JSON.stringify({
-        moduleName:"@foxreis/tizentube",moduleType:"npm",args:args
-      })]);
-      var control=new tizen.ApplicationControl("http://tizen.org/appcontrol/operation/view",null,null,null,[data]);
-      tizen.application.launchAppControl(control,id,function(){complete(true);},function(){complete(false);});
-    }catch(e){complete(false);}
-  }
-  function offerChoice(){playError(s,"TizenTube did not respond");}
+  // Launching a module picker does not deliver a video. Only address active players.
   send(8085,"TizenBrew",function(){
-    send(8095,"Standalone",function(){
-      start("xvvl3S1TT1.TizenTubeStandalone","Standalone",function(){
-        start("xvvl3S1bvH.TizenBrewStandalone","TizenBrew",offerChoice);
-      });
-    });
+    send(8095,"Standalone",function(){playError(s,"Open TizenTube first or use Matchday");});
   });
 }
-function guest(s){
-  var count=0;
-  function ping(){
-    if(session!==s||s.failed)return;
-    xhr(endpoint+'/health','GET',null,900,function(ok,t){
-      if(session!==s||s.failed)return;
-      if(!ok||t!=='Matchday-430'){
-        if(++count>=12)return playError(s,'TV service did not start');
-        s.poll=setTimeout(ping,400);return;
-      }
-      var frame=s.frame=document.createElement('iframe');
-      frame.setAttribute("allow","autoplay; fullscreen; encrypted-media");
-      frame.setAttribute('sandbox','allow-scripts allow-same-origin');
-      frame.tabIndex=-1;frame.src=endpoint+'/tv#/watch?v='+s.item.id;
-      el('screen').appendChild(frame);sponsors(s);
-      el('starting').textContent="Opening guest player…";
-      s.timeout=setTimeout(function(){playError(s,el("starting").textContent==="Waiting for video…"?"Video did not start":"Guest player did not load");},25000);
-    });
-  }
-  try{
-    tizen.application.launchAppControl(new tizen.ApplicationControl("http://tizen.org/appcontrol/operation/service"),"PLExtHigh1.Player",function(){},function(){});
-  }catch(e){}
-  ping();
+function embedded(s){
+  var frame=s.frame=document.createElement("iframe");
+  frame.setAttribute("allow","autoplay; fullscreen; encrypted-media");
+  frame.setAttribute("sandbox","allow-scripts allow-same-origin allow-presentation");
+  frame.title="Matchday video";
+  frame.tabIndex=-1;
+  frame.src=endpoint+"/matchday/watch/#"+s.item.id;
+  frame.onerror=function(){playError(s,"Player could not load");};
+  el("screen").appendChild(frame);
+  sponsors(s);
+  s.timeout=setTimeout(function(){playError(s,"Player could not connect");},30000);
 }
 function play(item,mode){
   if(session||!item)return;
@@ -176,7 +156,7 @@ function play(item,mode){
   el('hud').style.display='none';el('failure').innerHTML='';
   el('ptitle').textContent=teams(item).join(' v ')||item.club;
   s.mode=item.url?"direct":playerChoices().indexOf(mode)>=0?mode:preferredPlayer();
-  if(!item.url)return s.mode==="internal"?guest(s):external(s);
+  if(!item.url)return s.mode==="internal"?embedded(s):external(s);
   var v=s.movie=document.createElement('video');
   v.autoplay=true;v.playsInline=true;
   v.ontimeupdate=v.onplaying=v.onpause=function(){progress(s,v.currentTime,v.duration,v.paused);};

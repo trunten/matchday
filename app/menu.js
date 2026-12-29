@@ -45,7 +45,7 @@ function paintMenu(){
         prefs.player=mode;commitPrefs(false);closeMenu();message("Player saved · "+playerLabels[mode]);
       });
     });
-    note={internal:"Plays inside Matchday with experimental ad filtering and optional SponsorBlock.",tube:"Uses TizenTube standalone or via TizenBrew. Install and open it once on this TV.",youtube:"Uses the Samsung YouTube app. Adverts may play."}[choices[cursor]];
+    note={internal:"Plays the selected YouTube video inside Matchday. Ads may play. SponsorBlock is optional.",tube:"Requires a running TizenTube player. Open it first on this TV.",youtube:"Uses the Samsung YouTube app. Adverts may play."}[choices[cursor]];
     if(registry.internalPlayer===false)note+=" The Matchday player is temporarily disabled.";
   }else if(panel==="clear"){
     title="Clear history?";
@@ -76,7 +76,7 @@ function paintMenu(){
   cursor=Math.min(cursor,rows.length-1);
   var start=Math.min(Math.floor(cursor/9)*9,Math.max(0,rows.length-9));
   el('quick').style.display='flex';
-  el('quick').innerHTML='<div class="drawer"><div class="kicker">MATCHDAY &nbsp; / &nbsp; 4.3'+(rows.length>9?' &nbsp; · &nbsp; '+(cursor+1)+' / '+rows.length:'')+'</div><h1>'+title+'</h1>'+
+  el('quick').innerHTML='<div class="drawer"><div class="kicker">MATCHDAY &nbsp; / &nbsp; 4.3.1'+(rows.length>9?' &nbsp; · &nbsp; '+(cursor+1)+' / '+rows.length:'')+'</div><h1>'+title+'</h1>'+
     rows.slice(start,start+9).map(function(r,i){return '<div class="setting'+(i+start===cursor?' focus':'')+'" data-menu="'+(i+start)+'">'+esc(r.label)+'<span>'+esc(r.value)+'</span></div>';}).join('')+'<p>'+esc(note)+'</p></div>';
 }
 function menuKey(k,back){

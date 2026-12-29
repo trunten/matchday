@@ -1,14 +1,14 @@
 {
-  "version": "4.3.0",
-  "file": "Matchday-4.3.0.wgt",
+  "version": "4.3.1",
+  "file": "Matchday-4.3.1.wgt",
   "notes": [
-    "Play inside Matchday or set TizenTube or YouTube as your default in Menu > Video player.",
-    "Choose a one-off alternative on failure. Adds EFL, optional fan shows, duration checks and Smart Remote controls."
+    "Opens a single embedded video inside Matchday. Resets the player selection once. YouTube ads may appear.",
+    "Try the other channel if playback fails. TizenTube now requires an active receiver."
   ],
   "store": {
-    "size": 3624674,
-    "sha256": "e2357b08be25cc02db1276c4825ff02cf0ee02617d493b625ce7b49ed2b8897f",
+    "size": 3621184,
+    "sha256": "116e2023edc3931fb57781b0e5bec3bb1582ab129e692a9ae2e2946072a9bb98",
     "required": "8.0",
-    "published": "2026-12-29T20:14:46Z"
+    "published": "2026-12-29T21:03:10Z"
   }
 }
