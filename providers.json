@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "channels": [
+    {
+      "id": "UCCmo_NIuQR5eU4AvBa6sEQQ",
+      "name": "EFL",
+      "sections": [
+        "champ",
+        "league1",
+        "league2"
+      ],
+      "type": "league"
+    },
+    {
+      "id": "UCizvwTbubvwpA1ApilTiwtQ",
+      "name": "German Gills",
+      "sections": [
+        "league2"
+      ],
+      "type": "fan"
+    }
+  ],
+  "videos": [],
+  "internalPlayer": true
+}

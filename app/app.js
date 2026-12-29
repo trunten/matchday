@@ -384,7 +384,7 @@ var BADGES = {
   "York City": ["YOR", "#e11b36", "#183574"],
   "London City Lionesses": ["LCL", "#00a8c5", "#1a3456"]
 };
-function sourcesFor(sec) {
+function baseSources(sec) {
   /* Only the league being viewed is ever loaded. */
   if (sec === "champ") return CHAMP.map(function (c) { return [c, "champ"]; }).concat([[SKY_EFL, "champ"]]);
   if (sec === "league1") return LEAGUE1.map(function (c) { return [c, "league1"]; }).concat([[SKY_EFL, "league1"]]);
@@ -449,6 +449,7 @@ function parseFeed(xmlText, clubName, sec, kind) {
     if (/^[a-zA-Z0-9_-]{11}$/.test(id) && title && isFinite(Date.parse(pub))) out.push({ id: id, title: title, club: clubName,
       section: sec || "men", kind: kind || "",
       published: pub ? Date.parse(pub) : 0,
+      hint:/extended highlights/i.test(textOf(e,"media:description").slice(0,170)),
       thumb: thumb || ("https://i.ytimg.com/vi/" + id + "/hqdefault.jpg") });
   }
   return out;
@@ -486,29 +487,12 @@ function loadClub(club, sec, done) {
     });
   });
 }
-/* Sky uploads so much that highlights leave the 15-entry feed window
-   within a day or two; cache matched entries for 14 days. */
-function skyCache(items, key) {
-  var now = Date.now(), cached = [], keep = [], seen = {};
-  try { cached = JSON.parse(window.localStorage.getItem(key || "skyplCache") || "[]"); } catch (e) {}
-  items.concat(Array.isArray(cached) ? cached : []).forEach(function (it) {
-    if (it && typeof it.title === "string" && /^[a-zA-Z0-9_-]{11}$/.test(it.id) && !seen[it.id] && now - it.published < 14 * 86400000) { seen[it.id] = 1; keep.push(it); }
-  });
-  try { window.localStorage.setItem(key || "skyplCache", JSON.stringify(keep)); } catch (e) {}
-  return keep;
-}
 function visibleItems() {
   var cutoff = Date.now() - MAX_AGE_DAYS * 86400000, seen = {}, out = [];
   var sorted = allItems.slice().sort(function (a, b) { return b.published - a.published; });
   sorted.forEach(function (it) {
     if (seen[it.id] || !isFinite(it.published) || it.published < cutoff || it.section !== section) return;
-    if (section === "women") {
-      if (!matchWomen(it.kind, it.title, extendedOnly)) return;
-    } else if (it.kind === "skypl") {
-      if (extendedOnly || !matchSkyPL(it.title)) return;
-    } else if (it.kind === "skyefl") {
-      if (extendedOnly || !matchSkyEFL(it.title, section)) return;
-    } else if (extendedOnly ? !isExtended(it.title) : !isHighlight(it.title)) return;
+    if (!wanted(it) || (extendedOnly && !longCut(it))) return;
     if (clubFilter && !involves(it, clubFilter)) return;
     seen[it.id] = 1; out.push(it);
   });
@@ -553,26 +537,6 @@ function teams(it,all){
   if(names.length<2 && names.indexOf(source)<0 && clubList().some(function(c){return c[0]===source;})) names.unshift(source);
   return all?names:names.slice(0,2);
 }
-function refresh(){
-  var sec=section, sources=sourcesFor(sec);
-  var job=jobs[sec]={total:sources.length,count:0,failed:0};
-  render();
-  sources.forEach(function(src){
-    var name=src[0][0],kind=src[0][2];
-    loadClub(src[0],sec,function(items){
-      if(jobs[sec]!==job)return;
-      job.count++;
-      var success=items.length>0;
-      if(!success)job.failed++;
-      if(kind==="skypl")items=skyCache(items.filter(function(it){return matchSkyPL(it.title);}),"skyplCache");
-      if(kind==="skyefl")items=skyCache(items.filter(function(it){return matchSkyEFL(it.title,sec);}),"skyeflCache"+sec);
-      if(success || items.length){
-        allItems=allItems.filter(function(it){return it.section!==sec || it.club!==name;}).concat(items);
-      }
-      if(sec===section)schedule();
-    });
-  });
-}
 var pending;
 function schedule(){
   if(!pending)pending=setTimeout(function(){pending=null;render();},120);
@@ -592,100 +556,6 @@ function status(){
 function message(s){
   clearTimeout(timer);notice=s;status();
   timer=setTimeout(function(){notice="";status();},4500);
-}
-function play(item){
-  if(busy || !/^[\w-]{11}$/.test(item.id))return;
-  busy=true;
-  var args="v="+item.id, finished=false;
-  message("Opening TizenTube…");
-  function finish(s){
-    if(finished)return;
-    finished=true;busy=false;message(s);
-  }
-  // The standalone app and TizenBrew accept the same DIAL launch data.
-  function send(port,route,next){
-    xhr("http://127.0.0.1:"+port+"/dial/apps/YouTube","POST",args,2000,function(ok){
-      if(ok)return finish("Sent to TizenTube · "+route);
-      next();
-    });
-  }
-  // If neither service is running, ask Tizen to start the installed app.
-  function start(id,route,next){
-    var settled=false;
-    var timeout=setTimeout(function(){
-      if(settled)return;
-      settled=true;offerChoice();
-    },5500);
-    function complete(ok){
-      if(settled)return;
-      settled=true;clearTimeout(timeout);
-      if(ok)finish("Sent to TizenTube · "+route);
-      else next();
-    }
-    try{
-      var data=new tizen.ApplicationControlData("module",[JSON.stringify({
-        moduleName:"@foxreis/tizentube",moduleType:"npm",args:args
-      })]);
-      var control=new tizen.ApplicationControl("http://tizen.org/appcontrol/operation/view",null,null,null,[data]);
-      tizen.application.launchAppControl(control,id,function(){complete(true);},function(){complete(false);});
-    }catch(e){complete(false);}
-  }
-  function offerChoice(){
-    finish("");
-    playbackChoice(item);
-  }
-  send(8085,"TizenBrew",function(){
-    send(8095,"Standalone",function(){
-      start("xvvl3S1TT1.TizenTubeStandalone","Standalone",function(){
-        start("xvvl3S1bvH.TizenBrewStandalone","TizenBrew",offerChoice);
-      });
-    });
-  });
-}
-function playbackChoice(item){
-  if(document.getElementById("playbackChoice"))return;
-  var box=document.createElement("aside"),idx=0;
-  box.id="playbackChoice";box.className="overlay";box.style.display="flex";
-  box.setAttribute("role","dialog");box.setAttribute("aria-label","TizenTube unavailable");
-  box.innerHTML='<div class="dialog"><div class="kicker">PLAYBACK</div><h1>TizenTube didn’t respond</h1>'+
-    '<p>Open TizenTube once, either on its own or through TizenBrew, then try again.</p>'+
-    '<div class="video focus"><strong>Retry TizenTube</strong></div>'+
-    '<div class="video"><strong>Use YouTube once</strong><span>May show ads</span></div>'+
-    '<div class="hint"><b>Back</b> Cancel</div></div>';
-  document.querySelector("main").appendChild(box);
-  var buttons=box.querySelectorAll(".video");
-  function close(){
-    document.removeEventListener("keydown",key,true);
-    box.remove();
-  }
-  function choose(i){
-    close();
-    if(!i)return play(item);
-    busy=true;message("Opening YouTube…");
-    xhr("http://127.0.0.1:8080/ws/apps/YouTube","POST","v="+item.id,4000,function(ok){
-      busy=false;
-      if(ok)return message("Sent to YouTube");
-      location.href="https://www.youtube.com/tv#/watch?v="+item.id;
-    });
-  }
-  function key(e){
-    var k=e.keyCode;
-    if([13,37,38,39,40,8,27,461,10009,403,404,405,406].indexOf(k)<0)return;
-    e.stopImmediatePropagation();e.preventDefault();
-    if(k===8 || k===27 || k===461 || k===10009)return close();
-    if(k===13 && !e.repeat)return choose(idx);
-    if(k>=37 && k<=40){
-      buttons[idx].classList.remove("focus");idx=k<=38?0:1;
-      buttons[idx].classList.add("focus");
-    }
-  }
-  document.addEventListener("keydown",key,true);
-  box.onclick=function(e){
-    e.stopPropagation();
-    var target=e.target.closest(".video");
-    if(target)choose(target===buttons[1]?1:0);
-    else if(e.target===box || e.target.closest(".hint"))close();
-  };
 }
 var paths={
   shield:"M12 2L3 6v6q1 6 9 10 8-4 9-10V6Z",
@@ -794,12 +664,11 @@ function groupFixtures(items){
 function includesVideo(group,id){return group.videos.some(function(v){return v.id===id;});}
 function chooseNeeded(group){
   var job=jobs[section];
-  return group && (group.videos.length>1 || job.count<job.total);
+  return group && (group.kind==="fan" || group.videos.length>1 || job.count<job.total);
 }
 var videoIdx=0, videoId=null;
 function edition(v){
-  if(v.section==="women")return matchWomen(v.kind,v.title,true)?"Extended":"Highlights";
-  return isExtended(v.title)?"Extended":"Highlights";
+  return (v.kind==="fan"?"Fan show":longCut(v)?"Extended":"Highlights")+(seconds(v)?" · "+stamp(seconds(v)):"");
 }
 function showChannels(group){
   var names=teams(group);
@@ -809,6 +678,7 @@ function showChannels(group){
   var start=Math.floor(videoIdx/5)*5, end=Math.min(group.videos.length,start+5);
   var rows=group.videos.slice(start,end).map(function(v,i){
     var source=publisher(v);
+    checkTime(v,true);drain();
     var mark=clubList().some(function(c){return c[0]===source;})?crest(source):'<div class="crest">'+icon("play")+'</div>';
     var same=group.videos.filter(function(other){return other.club===v.club && edition(other)===edition(v);});
     var suffix=same.length>1?" · "+(same.indexOf(v)+1):"";
@@ -826,11 +696,11 @@ function card(it,i){
   var art='<div class="side left" style="'+teamStyle(a)+'"></div>'+
     '<div class="side right" style="'+teamStyle(b)+'"></div>'+
     crest(a)+(b?'<div class="versus">VS</div>'+crest(b):"");
-  if(!hideThumbSpoilers)art+='<img class="thumb" src="'+esc(it.thumb)+'">';
+  if(!hideThumbSpoilers && it.thumb)art+='<img class="thumb" src="'+esc(it.thumb)+'">';
   var fav=homeClub();
   return '<div class="card" data-zone="grid" data-i="'+i+'"><div class="art">'+art+'<div class="play">'+icon("play")+'</div></div>'+
     '<div class="info"><div class="title">'+esc(title)+'</div><div class="meta"><span>'+
-    (fav && involves(it,fav)?'<b>★ </b>':"")+(it.channels.length>1?'<b>'+it.channels.length+' channels</b>':esc(it.club))+'</span>'+ago(it.published)+'</div></div></div>';
+    (fav && involves(it,fav)?'<b>★ </b>':"")+(it.channels.length>1?'<b>'+it.channels.length+' channels</b>':esc(it.club))+'</span>'+(it.videos.length===1 && seconds(it)?stamp(seconds(it))+' · ':'')+ago(it.published)+'</div></div></div>';
 }
 function button(z,i,label,active){
   return '<div class="'+z+(active?" active":"")+'" data-zone="'+z+'" data-i="'+i+'">'+label+'</div>';
@@ -840,9 +710,7 @@ function replace(id,html){
   if(node.lastMarkup!==html){node.innerHTML=html;node.lastMarkup=html;}
 }
 function drawFocus(){
-  el("guide").innerHTML="<b>OK</b><span>"+(zone==="grid"?(chooseNeeded(shown[focusIdx])?"Channels":"Play"):"Select")+"</span><b>Back</b><span>Exit</span>"+
-    ["Club","League","Length","Refresh"].map(function(n,i){return '<i style="background:'+["#ff565e","#58da83","#ffd64a","#509dff"][i]+'"></i><span>'+n+'</span>';}).join("");
-
+  el("guide").innerHTML='<b class="key">OK</b><span>'+(zone==="grid"?(chooseNeeded(shown[focusIdx])?"Channels":"Play"):"Select")+'</span><b class="key">Hold OK</b><span>Quick menu</span><b class="key">Back</b><span>Exit</span>';
   var old=document.querySelector("[data-zone].focus");
   if(old)old.classList.remove("focus");
   var idx={video:videoIdx,choice:pickerIdx,grid:focusIdx,tool:tool,tab:tab}[zone];
@@ -861,7 +729,7 @@ function render(){
   if(!shown.length && zone==="grid")zone="tool";
   page=Math.floor(focusIdx/8)*8;
   replace("leagues",labels.map(function(n,i){return button("tab",i,n,section===leagues[i]);}).join(""));
-  var tools=["Extended","All highlights",clubFilter?clubFilter[0]:"All clubs",homeTeam||"Home team",hideTitleSpoilers?"Safe titles":"Full titles",hideThumbSpoilers?"Crests":"Thumbnails","Refresh"];
+  var tools=["Extended","All highlights",clubFilter?clubFilter[0]:"All clubs",homeTeam||"Home team",hideTitleSpoilers?"Safe titles":"Full titles",hideThumbSpoilers?"Crests":"Thumbnails","Refresh","Menu"];
   replace("tools",tools.map(function(n,i){
     var k=[null,null,"shield","star","text","picture","refresh"][i];
     return button("tool",i,(k?icon(k):"")+"<span>"+esc(n)+"</span>",[extendedOnly,!extendedOnly,clubFilter,homeTeam,false,false,false][i]);
@@ -869,7 +737,7 @@ function render(){
   replace("grid",shown.slice(page,page+8).map(function(it,i){return card(it,i+page);}).join(""));
   var j=jobs[section], loading=j.count<j.total;
   el("empty").innerHTML=shown.length?"":loading?"<strong>Finding highlights…</strong>"+sectionName():
-    j.failed===j.total?"<strong>Channels unavailable</strong>Check your connection and select Refresh.":
+    j.total===0?"<strong>No active sources</strong>Hold OK and choose Sources.":j.failed===j.total?"<strong>Channels unavailable</strong>Check your connection and select Refresh.":
     "<strong>No matching highlights in the last "+MAX_AGE_DAYS+" days</strong>"+(extendedOnly?"Select All highlights to include shorter videos.":clubFilter?"Select All clubs to widen your search.":"Try another league or refresh later.");
   el("picker").className=zone==="video"?"overlay":"";
   el("picker").style.display=zone==="video"?"flex":pickerOpen?"block":"none";
@@ -912,6 +780,7 @@ function activate(){
   else if(tool<4)return pick(tool===3);
   else if(tool===4){hideTitleSpoilers=!hideTitleSpoilers;save("hideTitleSpoilers",hideTitleSpoilers?"1":"0");}
   else if(tool===5){hideThumbSpoilers=!hideThumbSpoilers;save("hideThumbSpoilers",hideThumbSpoilers?"1":"0");}
+  else if(tool===7)return changeMenu("main");
   else return refresh();
   render();
 }
@@ -935,7 +804,7 @@ function move(x,y){
   }else if(zone==="tool"){
     if(y<0){zone="tab";tab=leagues.indexOf(section);}
     else if(y>0 && shown.length){zone="grid";pinned=shown[focusIdx].id;}
-    else tool=Math.max(0,Math.min(6,tool+x));
+    else tool=Math.max(0,Math.min(7,tool+x));
   }else if(y<0 && focusIdx<4)zone="tool";
   else if(shown.length){
     focusIdx=step(focusIdx,4,shown.length,x,y);
@@ -945,8 +814,18 @@ function move(x,y){
 }
 document.addEventListener("keydown",function(e){
   var k=e.keyCode, back=k===10009 || k===461 || k===27 || k===8;
+  if(session){
+    if(!back&&[13,37,38,39,40,10252,415,19,412,417,413,403,404,405,406].indexOf(k)<0)return;
+    e.preventDefault();if(!e.repeat||k===37||k===39)transport(k);return;
+  }
   if(!back && [13,37,38,39,40,403,404,405,406].indexOf(k)<0)return;
   e.preventDefault();interacted=true;
+  if(panel){if(!e.repeat||k===38||k===40)menuKey(k,back);return;}
+  if(k===13 && zone!=="video"&&!pickerOpen){
+    if(!e.repeat&&hold===null)hold=setTimeout(function(){held=true;changeMenu("main");},650);
+    return;
+  }
+  if(k!==13)finishHold();
   if(k>=37 && k<=40)return move((k===39)-(k===37),(k===40)-(k===38));
   if(e.repeat)return;
   if(k===13)return activate();
@@ -962,6 +841,18 @@ document.addEventListener("keydown",function(e){
   if(k===406)refresh();
 });
 document.addEventListener("click",function(e){
+  if(session){
+    var retryButton=e.target.closest("[data-retry]");
+    if(retryButton)retry(+retryButton.dataset.retry);else if(!session.failed)transport(13);
+    return;
+  }
+  if(panel){
+    var option=e.target.closest("[data-menu]");
+    if(option){cursor=+option.dataset.menu;menuKey(13,false);}
+    else if(e.target===el("quick"))closeMenu();
+    return;
+  }
+  if(e.target.closest("#guide")&&!pickerOpen&&zone!=="video"){changeMenu("main");return;}
   var item=e.target.closest("[data-zone]");
   if(!item){
     if(zone==="video" && (e.target===el("picker") || e.target.closest(".hint"))){zone="grid";render();}
@@ -980,7 +871,8 @@ function scale(){
   document.querySelector("main").style.transform="scale("+Math.min(innerWidth/1920,innerHeight/1080)+")";
 }
 window.addEventListener("resize",scale);scale();
-["ColorF0Red","ColorF1Green","ColorF2Yellow","ColorF3Blue"].forEach(function(key){
+["MediaPlayPause","MediaPlay","MediaPause","MediaStop","MediaRewind","MediaFastForward","ColorF0Red","ColorF1Green","ColorF2Yellow","ColorF3Blue"].forEach(function(key){
   try{tizen.tvinputdevice.registerKey(key);}catch(e){}
 });
+if(window.previewMatchday)window.previewMatchday();else updateRegistry();
 refresh();
