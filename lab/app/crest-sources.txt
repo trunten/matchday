@@ -1,0 +1,95 @@
+Club | Bundled badge | Source or corresponding live URL
+Club marks belong to their respective owners.
+AFC Bournemouth | t91.png | https://resources.premierleague.com/premierleague/badges/t91.png
+Arsenal | t3.png | https://resources.premierleague.com/premierleague/badges/t3.png
+Aston Villa | t7.png | https://resources.premierleague.com/premierleague/badges/t7.png
+Brentford | t94.png | https://resources.premierleague.com/premierleague/badges/t94.png
+Brighton | t36.png | https://resources.premierleague.com/premierleague/badges/t36.png
+Chelsea | t8.png | https://resources.premierleague.com/premierleague/badges/t8.png
+Coventry City | t9.png | https://resources.premierleague.com/premierleague/badges/t9.png
+Crystal Palace | t31.png | https://resources.premierleague.com/premierleague/badges/t31.png
+Everton | t11.png | https://resources.premierleague.com/premierleague/badges/t11.png
+Fulham | t54.png | https://resources.premierleague.com/premierleague/badges/t54.png
+Hull City | t88.png | https://resources.premierleague.com/premierleague/badges/t88.png
+Ipswich Town | t40.png | https://resources.premierleague.com/premierleague/badges/t40.png
+Leeds United | t2.png | https://resources.premierleague.com/premierleague/badges/t2.png
+Liverpool | t14.png | https://resources.premierleague.com/premierleague/badges/t14.png
+Man City | t43.png | https://resources.premierleague.com/premierleague/badges/t43.png
+Man United | t1.png | https://resources.premierleague.com/premierleague/badges/t1.png
+Newcastle United | t4.png | https://resources.premierleague.com/premierleague/badges/t4.png
+Nottingham Forest | t17.png | https://resources.premierleague.com/premierleague/badges/t17.png
+Sunderland | t56.png | https://resources.premierleague.com/premierleague/badges/t56.png
+Tottenham Hotspur | t6.png | https://resources.premierleague.com/premierleague/badges/t6.png
+Birmingham City | t41.png | https://resources.premierleague.com/premierleague/badges/t41.png
+Blackburn Rovers | t5.png | https://resources.premierleague.com/premierleague/badges/t5.png
+Bolton Wanderers | t30.png | https://resources.premierleague.com/premierleague/badges/t30.png
+Bristol City | t113.png | https://resources.premierleague.com/premierleague/badges/t113.png
+Burnley | t90.png | https://resources.premierleague.com/premierleague/badges/t90.png
+Cardiff City | t97.png | https://resources.premierleague.com/premierleague/badges/t97.png
+Charlton Athletic | t33.png | https://resources.premierleague.com/premierleague/badges/t33.png
+Derby County | t24.png | https://resources.premierleague.com/premierleague/badges/t24.png
+Lincoln City | t83.png | https://resources.premierleague.com/premierleague/badges/t83.png
+Middlesbrough | t25.png | https://resources.premierleague.com/premierleague/badges/t25.png
+Millwall | t103.png | https://upload.wikimedia.org/wikipedia/en/9/98/Millwall_FC_crest.svg
+Norwich City | t45.png | https://resources.premierleague.com/premierleague/badges/t45.png
+Portsmouth | t47.png | https://resources.premierleague.com/premierleague/badges/t47.png
+Preston North End | t107.png | https://upload.wikimedia.org/wikipedia/en/8/82/Preston_North_End_FC.svg
+Queens Park Rangers | t52.png | https://resources.premierleague.com/premierleague/badges/t52.png
+Sheffield United | t49.png | https://resources.premierleague.com/premierleague/badges/t49.png
+Southampton | t20.png | https://resources.premierleague.com/premierleague/badges/t20.png
+Stoke City | t110.png | https://resources.premierleague.com/premierleague/badges/t110.png
+Swansea City | t80.png | https://resources.premierleague.com/premierleague/badges/t80.png
+Watford | t57.png | https://resources.premierleague.com/premierleague/badges/t57.png
+West Bromwich Albion | t35.png | https://resources.premierleague.com/premierleague/badges/t35.png
+West Ham United | t21.png | https://resources.premierleague.com/premierleague/badges/t21.png
+Wolverhampton Wanderers | t39.png | https://resources.premierleague.com/premierleague/badges/t39.png
+Wrexham | t109.png | https://resources.premierleague.com/premierleague/badges/t109.png
+AFC Wimbledon | t2623.png | https://upload.wikimedia.org/wikipedia/en/1/1b/AFC_Wimbledon_%282020%29_logo.svg
+Barnsley | t37.png | https://resources.premierleague.com/premierleague/badges/t37.png
+Blackpool | t92.png | https://resources.premierleague.com/premierleague/badges/t92.png
+Bradford City | t55.png | https://resources.premierleague.com/premierleague/badges/t55.png
+Bromley | Bromley.png | https://upload.wikimedia.org/wikipedia/en/3/35/Bromley_FC_crest.svg
+Burton Albion | t587.png | https://upload.wikimedia.org/wikipedia/en/9/93/Burton_Albion_FC_crest.svg
+Cambridge United | t101.png | https://upload.wikimedia.org/wikipedia/commons/e/e7/Cambridge_United_FC_crest.png
+Doncaster Rovers | t290.png | https://upload.wikimedia.org/wikipedia/en/c/c5/Doncaster_Rovers_F.C._logo.svg
+Huddersfield Town | t38.png | https://resources.premierleague.com/premierleague/badges/t38.png
+Leicester City | t13.png | https://resources.premierleague.com/premierleague/badges/t13.png
+Leyton Orient | t85.png | https://upload.wikimedia.org/wikipedia/en/a/a8/Leyton_Orient_F.C._logo.svg
+Luton Town | t102.png | https://resources.premierleague.com/premierleague/badges/t102.png
+Mansfield Town | t77.png | https://upload.wikimedia.org/wikipedia/en/7/7d/Mansfield_Town_FC.svg
+Milton Keynes Dons | t22.png | https://resources.premierleague.com/premierleague/badges/t22.png
+Notts County | t104.png | https://upload.wikimedia.org/wikipedia/en/2/2e/Notts_County_Logo.svg
+Oxford United | t106.png | https://resources.premierleague.com/premierleague/badges/t106.png
+Peterborough United | t73.png | https://upload.wikimedia.org/wikipedia/en/9/9a/Peterborough_United_FC_crest.svg
+Plymouth Argyle | t76.png | https://upload.wikimedia.org/wikipedia/en/a/a8/Plymouth_Argyle_F.C._logo.svg
+Reading | t108.png | https://resources.premierleague.com/premierleague/badges/t108.png
+Sheffield Wednesday | t19.png | https://resources.premierleague.com/premierleague/badges/t19.png
+Stevenage | t288.png | https://upload.wikimedia.org/wikipedia/en/4/49/Stevenage_FC_crest.svg
+Stockport County | StockportCounty.png | https://upload.wikimedia.org/wikipedia/en/4/43/Stockport_County_FC_logo_2020.svg
+Wigan Athletic | t111.png | https://resources.premierleague.com/premierleague/badges/t111.png
+Wycombe Wanderers | t112.png | https://upload.wikimedia.org/wikipedia/en/f/fb/Wycombe_Wanderers_FC_logo.svg
+Accrington Stanley | t888.png | https://upload.wikimedia.org/wikipedia/en/b/ba/Accrington_Stanley_F.C._logo.svg
+Barnet | t34.png | https://upload.wikimedia.org/wikipedia/en/a/a2/Barnet_FC.svg
+Bristol Rovers | t96.png | https://upload.wikimedia.org/wikipedia/en/4/47/Bristol_Rovers_F.C._logo.svg
+Cheltenham Town | t87.png | https://upload.wikimedia.org/wikipedia/en/c/c3/Cheltenham_Town_F.C._logo.svg
+Chesterfield | t98.png | https://upload.wikimedia.org/wikipedia/en/9/94/Chesterfield_FC_crest.svg
+Colchester United | t99.png | https://upload.wikimedia.org/wikipedia/en/9/9c/Colchester_United_FC_crest.svg
+Crawley Town | t1525.png | https://upload.wikimedia.org/wikipedia/en/1/11/Crawley_Town_FC_crest.svg
+Crewe Alexandra | t51.png | https://upload.wikimedia.org/wikipedia/en/9/9d/Crewe_Alexandra.svg
+Exeter City | t71.png | https://upload.wikimedia.org/wikipedia/en/7/71/Exeter_City_FC.svg
+Fleetwood Town | t2048.png | https://upload.wikimedia.org/wikipedia/en/e/ed/Fleetwood_Town_F.C._logo.svg
+Gillingham | t100.png | https://resources.premierleague.com/premierleague/badges/t100.png
+Grimsby Town | t53.png | https://resources.premierleague.com/premierleague/badges/t53.png
+Newport County | t437.png | https://upload.wikimedia.org/wikipedia/en/4/44/Newport_County_AFC_crest.svg
+Northampton Town | t75.png | https://upload.wikimedia.org/wikipedia/en/2/2d/Northampton_Town_F.C._logo.svg
+Oldham Athletic | t105.png | https://resources.premierleague.com/premierleague/badges/t105.png
+Port Vale | t50.png | https://upload.wikimedia.org/wikipedia/en/5/5f/Port_Vale_logo.svg
+Rochdale | t82.png | https://upload.wikimedia.org/wikipedia/en/b/bb/Rochdale_AFC_crest.svg
+Rotherham United | t72.png | https://upload.wikimedia.org/wikipedia/en/4/42/Rotherham_United_F.C._svg.svg
+Salford City | SalfordCity.png | https://upload.wikimedia.org/wikipedia/en/9/9c/Salford_City_Crest_2026.jpg
+Shrewsbury Town | t74.png | https://upload.wikimedia.org/wikipedia/en/1/1b/Shrewsbury_Town_F.C._logo.svg
+Swindon Town | t46.png | https://resources.premierleague.com/premierleague/badges/t46.png
+Tranmere Rovers | t44.png | https://upload.wikimedia.org/wikipedia/en/5/55/Tranmere_Rovers_FC_crest.svg
+Walsall | t42.png | https://upload.wikimedia.org/wikipedia/en/e/ef/Walsall_FC.svg
+York City | t78.png | https://upload.wikimedia.org/wikipedia/en/7/71/York_City_FC.svg
+London City Lionesses | LondonCityLionesses.png | https://upload.wikimedia.org/wikipedia/en/6/6b/London_City_Lionesses.svg
