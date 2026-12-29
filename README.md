@@ -6,6 +6,22 @@ A remote-friendly football highlights browser for Samsung Tizen TVs. Browse the 
 
 ## Samsung installation
 
+Use the shared **Trunten TV** source in Apps2Samsung. If you have already added the Koma TV source, refresh it in TV-Store. Both addresses use the original source ID and key.
+
+```text
+https://koma.trunten-atp.workers.dev/k.signed
+```
+
+Check the public key fingerprint before adding a new source.
+
+```text
+9235bf34d5fb419ed37ed3c8706d132bb6110677fed18ed85efbde1702d55fb3
+```
+
+The catalogue service lives in [samsung/store.mjs](https://github.com/trunten/lg-anime/blob/main/samsung/store.mjs). For a new release commit the new Matchday-X.Y.Z.wgt with updated samsung/latest.json, using the exact byte count and SHA-256 digest. Check both signed catalogue URLs and download the published package before announcing a release. Do not replace a published version.
+
+### Manual installation
+
 [Download version 4.2.0](https://raw.githubusercontent.com/trunten/matchday/main/samsung/PL-Extended-Highlights-v4.2.wgt) for Tizen 5.5 or later. In Apps2Samsung TV-Store, open Settings → Install your own app and follow the upload instructions on the TV. Use the same author certificate for updates. The distributed widget is unsigned.
 
 ## Controls
